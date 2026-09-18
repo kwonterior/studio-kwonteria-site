@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사진 일괄 압축 (1회용) | 관리자페이지</title>
+<link rel="stylesheet" href="css/admin.css">
+</head>
+<body data-page="reoptimize-images.html">
+<div class="app">
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main">
+    <h1>사진 일괄 압축 (1회용 도구)</h1>
+    <p class="sub">
+      2026-09-12 이전에 등록된 포트폴리오 대표사진·상세페이지 갤러리 사진은 압축 없이 원본 그대로 올라가 있어서
+      홈페이지가 느려지는 원인이었습니다. 이 도구는 그 사진들을 찾아서 같은 위치에 압축된 사진으로 덮어씁니다
+      (링크·주소는 그대로 유지되므로 다른 화면을 고칠 필요 없음).
+      <br><b>사진이 많아 몇 분 정도 걸릴 수 있습니다. 끝날 때까지 이 화면을 닫지 말아주세요.</b>
+    </p>
+
+    <div class="card">
+      <div class="form-actions" style="margin-top:0;">
+        <button type="button" class="btn btn-primary" id="start-btn">검사 시작</button>
+      </div>
+      <p class="sub" id="summary" style="margin-top:14px;"></p>
+      <div class="table-wrap" style="margin-top:10px;">
+        <table>
+          <thead><tr><th>구분</th><th>파일</th><th>원본 용량</th><th>압축 후</th><th>상태</th></tr></thead>
+          <tbody id="log-body"><tr class="empty-row"><td colspan="5">"검사 시작"을 누르면 여기에 진행상황이 표시됩니다</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/admin-common.js"></script>
+<script>
+const SKIP_UNDER_BYTES = 900 * 1024; // 이 크기보다 작으면 이미 충분히 작다고 보고 건너뜀
+const logBody = document.getElementById("log-body");
+const summary = document.getElementById("summary");
+let logCleared = false;
+
+function addRow(kind, filename, origSize, newSize, status) {
+  if (!logCleared) { logBody.innerHTML = ""; logCleared = true; }
+  const row = document.createElement("tr");
+  const fmt = b => b == null ? "-" : (b / 1024 / 1024 >= 1 ? (b / 1024 / 1024).toFixed(1) + "MB" : Math.round(b / 1024) + "KB");
+  row.innerHTML = `<td>${kind}</td><td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${filename}</td><td>${fmt(origSize)}</td><td>${fmt(newSize)}</td><td>${status}</td>`;
+  logBody.prepend(row);
+}
+
+async function headSize(url) {
+  try {
+    const res = await fetch(url, { method: "HEAD" });
+    const len = res.headers.get("content-length");
+    return len ? Number(len) : null;
+  } catch (e) { return null; }
+}
+
+// 대상 하나(사진 한 장)를 검사하고, 크면 압축해서 같은 경로에 덮어씀
+async function processOne(kind, table, row) {
+  const filename = row.image_path;
+  const origSize = await headSize(row.image_url);
+  if (origSize != null && origSize <= SKIP_UNDER_BYTES) {
+    addRow(kind, filename, origSize, origSize, "이미 작음 - 건너뜀");
+    return;
+  }
+  try {
+    const res = await fetch(row.image_url);
+    if (!res.ok) { addRow(kind, filename, origSize, null, "다운로드 실패"); return; }
+    const blob = await res.blob();
+    const rawFile = new File([blob], filename.split("/").pop(), { type: blob.type || "image/jpeg" });
+    const compressed = await compressImage(rawFile);
+    if (compressed.size >= rawFile.size) {
+      addRow(kind, filename, rawFile.size, compressed.size, "압축해도 안 줄어 유지");
+      return;
+    }
+    const { error: uploadError } = await sbClient.storage.from("portfolio").upload(row.image_path, compressed, { upsert: true });
+    if (uploadError) { addRow(kind, filename, rawFile.size, null, "업로드 실패: " + uploadError.message); return; }
+    addRow(kind, filename, rawFile.size, compressed.size, "완료");
+  } catch (e) {
+    addRow(kind, filename, origSize, null, "오류: " + e.message);
+  }
+}
+
+async function run() {
+  const btn = document.getElementById("start-btn");
+  btn.disabled = true;
+  btn.textContent = "검사 중...";
+
+  const [{ data: projects }, { data: photos }] = await Promise.all([
+    sbClient.from("projects").select("image_url,image_path").not("image_path", "is", null),
+    sbClient.from("project_photos").select("image_url,image_path").not("image_path", "is", null)
+  ]);
+
+  const targets = [
+    ...(projects || []).map(p => ({ kind: "포트폴리오 대표사진", row: p })),
+    ...(photos || []).map(p => ({ kind: "상세페이지 갤러리", row: p }))
+  ];
+
+  summary.textContent = `총 ${targets.length}장 검사 중... (0/${targets.length})`;
+  let done = 0;
+  for (const t of targets) {
+    await processOne(t.kind, null, t.row);
+    done++;
+    summary.textContent = `총 ${targets.length}장 검사 중... (${done}/${targets.length})`;
+  }
+  summary.textContent = `완료: 총 ${targets.length}장 검사함`;
+  btn.textContent = "완료됨";
+}
+
+(async () => {
+  const auth = await requireAuth();
+  if (!auth) return;
+  document.getElementById("start-btn").addEventListener("click", run);
+})();
+</script>
+</body>
+</html>
