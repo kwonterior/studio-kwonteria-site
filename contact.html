@@ -16,6 +16,41 @@
 <meta name="twitter:card" content="summary">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="css/style.css">
+<style>
+/* 자주 묻는 질문 (2026-12-16 시험 추가) — 위 지도·신청서 두 칸과 줄을 맞춤 */
+.contact-faq{display:flex;gap:64px;padding-bottom:96px;}
+.contact-faq .faq-head{flex:1 1 34%;border-top:1px solid var(--line);padding-top:20px;}
+.contact-faq .faq-col{flex:1 1 66%;}
+.contact-faq .faq-list{max-width:480px;border-top:1px solid var(--line);}
+.contact-faq h2{margin:0;font-size:13.5px;font-weight:400;color:var(--sub);letter-spacing:0;}
+.contact-faq h2 .en{font-weight:600;color:var(--ink);letter-spacing:.04em;}
+.faq-item{border-bottom:1px solid var(--line);}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;gap:10px;padding:20px 0;font-size:15px;color:var(--ink);}
+.faq-item summary::-webkit-details-marker{display:none;}
+.faq-item summary::before{content:"+";flex:none;width:12px;font-weight:600;}
+.faq-item[open] summary::before{content:"−";}
+.faq-a{padding:0 0 20px 22px;font-size:14px;line-height:1.75;color:var(--sub);}
+.faq-a p{margin:0 0 6px;}
+@media (max-width:900px){
+  .contact-faq{flex-direction:column;gap:0;padding-bottom:56px;}
+  .contact-faq .faq-head{border-top:none;padding-top:24px;padding-bottom:4px;}
+  .contact-faq .faq-list{max-width:none;}
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "공사 기간은 얼마나 걸리나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "철거부터 입주 청소까지 30평대는 6주, 40평대나 손볼 곳이 많은 구축은 8주쯤 걸려요. 철거 뒤에야 보이는 부분이 있어서, 이사 날짜에서 거꾸로 잡되 하루 이틀 여유를 두고 일정을 잡아요."}},
+    {"@type": "Question", "name": "살면서 공사할 수 있나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "집을 비우고 하시길 권해요. 철거와 설비처럼 소리가 큰 날이 일주일 안팎이고, 공정마다 짐을 계속 옮겨야 해요. 그래서 이사 전 빈 집일 때 하시거나, 공사 동안 다른 곳에서 지내실 수 있도록 일정을 같이 잡아 드려요."}},
+    {"@type": "Question", "name": "구축 아파트, 어디까지 고쳐야 하나요?",
+     "acceptedAnswer": {"@type": "Answer", "text": "연식보다 다시 뜯어야 하는 공사인지로 나누면 쉬워요. 배관, 전기, 욕실 방수처럼 나중에 고치려면 마감까지 다시 뜯어야 하는 곳은 이번에 같이 하시고, 도배, 장판, 조명처럼 마감만 바꾸는 곳은 나중에 따로 해도 괜찮아요."}}
+  ]
+}
+</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -117,6 +152,38 @@
       </form>
     </div>
   </div>
+  </div>
+
+  <!-- 자주 묻는 질문 (2026-12-16 시험 추가) -->
+  <div class="wrap contact-faq">
+    <div class="faq-head">
+      <h2><span class="en">FAQ</span> / 자주 묻는 질문</h2>
+    </div>
+    <div class="faq-col">
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>공사 기간은 얼마나 걸리나요?</summary>
+          <div class="faq-a">
+            <p>철거부터 입주 청소까지 30평대는 6주, 40평대나 손볼 곳이 많은 구축은 8주쯤 걸려요.</p>
+            <p>철거 뒤에야 보이는 부분이 있어서, 이사 날짜에서 거꾸로 잡되 하루 이틀 여유를 두고 일정을 잡아요.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>살면서 공사할 수 있나요?</summary>
+          <div class="faq-a">
+            <p>집을 비우고 하시길 권해요. 철거와 설비처럼 소리가 큰 날이 일주일 안팎이고, 공정마다 짐을 계속 옮겨야 해요.</p>
+            <p>그래서 이사 전 빈 집일 때 하시거나, 공사 동안 다른 곳에서 지내실 수 있도록 일정을 같이 잡아 드려요.</p>
+          </div>
+        </details>
+        <details class="faq-item">
+          <summary>구축 아파트, 어디까지 고쳐야 하나요?</summary>
+          <div class="faq-a">
+            <p>연식보다 "다시 뜯어야 하는 공사인지"로 나누면 쉬워요.</p>
+            <p>배관, 전기, 욕실 방수처럼 나중에 고치려면 마감까지 다시 뜯어야 하는 곳은 이번에 같이 하시고, 도배, 장판, 조명처럼 마감만 바꾸는 곳은 나중에 따로 해도 괜찮아요.</p>
+          </div>
+        </details>
+      </div>
+    </div>
   </div>
 </section>
 
